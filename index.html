@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NxtWave Academy - Content Series</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F7F6F2; --surface: #FFFFFF; --surface2: #F0EEE8;
+    --border: #E2DDD4; --border2: #CBC5BA; --text: #1A1917;
+    --text2: #5C5750; --text3: #9C9589;
+    --red: #C84B31; --red-bg: #FDF0EC; --amber: #B06B10; --amber-bg: #FEF5E7;
+    --green: #2A6B3C; --green-bg: #EBF5EE; --blue: #1B5FAB; --blue-bg: #EBF2FB;
+    --radius: 10px; --radius-sm: 6px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .header { background: var(--text); color: #fff; padding: 2rem 2.5rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+  .header-left h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 4px; }
+  .header-left p { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .header-stats { display: flex; gap: 2rem; }
+  .stat { text-align: right; }
+  .stat-num { font-size: 28px; font-weight: 300; color: #fff; font-family: 'DM Mono', monospace; }
+  .stat-label { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .toolbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2.5rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; }
+  .toolbar-label { font-size: 12px; color: var(--text3); margin-right: 4px; }
+  .filter-btn { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .filter-btn:hover { border-color: var(--text); color: var(--text); }
+  .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .main { padding: 2rem 2.5rem; }
+  .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .ip-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all 0.15s; overflow: hidden; }
+  .ip-card:hover { border-color: var(--border2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .ip-card.open { border-color: var(--text); }
+  .card-header { padding: 1rem 1.25rem 0.875rem; display: flex; align-items: flex-start; gap: 10px; }
+  .card-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); min-width: 22px; margin-top: 2px; }
+  .card-title-block { flex: 1; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.35; margin-bottom: 5px; }
+  .card-tagline { font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .card-badges { display: flex; gap: 5px; flex-wrap: wrap; padding: 0 1.25rem 1rem; }
+  .badge { font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge-high { background: var(--red-bg); color: var(--red); }
+  .badge-medium { background: var(--amber-bg); color: var(--amber); }
+  .badge-data { background: var(--green-bg); color: var(--green); }
+  .card-body { display: none; border-top: 1px solid var(--border); padding: 1.25rem; background: var(--bg); }
+  .card-body.show { display: block; }
+  .detail-section { margin-bottom: 1.25rem; }
+  .detail-section:last-child { margin-bottom: 0; }
+  .detail-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); margin-bottom: 6px; }
+  .detail-text { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.25rem; }
+  .detail-cell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.625rem 0.75rem; }
+  .detail-cell .detail-label { margin-bottom: 3px; }
+  .detail-cell .detail-text { font-size: 12px; }
+  .ep-row { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .ep-row:last-child { border-bottom: none; }
+  .ep-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); min-width: 20px; padding-top: 1px; }
+  .ep-title { font-size: 12px; color: var(--text); font-weight: 500; line-height: 1.4; }
+  .data-box { background: var(--green-bg); border-left: 2px solid var(--green); padding: 0.75rem 0.875rem; }
+  .data-box .detail-label { color: var(--green); }
+  .data-box .detail-text { font-size: 12px; color: #1E4D2B; }
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text3); font-size: 14px; }
+  @media (max-width: 640px) {
+    .header { padding: 1.25rem; flex-direction: column; align-items: flex-start; }
+    .header-stats { gap: 1.5rem; }
+    .toolbar { padding: 0.75rem 1.25rem; }
+    .main { padding: 1.25rem; }
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <h1>NxtWave Academy - Content Series</h1>
+    <p>7 series built on our real placement data. Click any card for the full plan.</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Series</div></div>
+    <div class="stat"><div class="stat-num">10m</div><div class="stat-label">Max length</div></div>
+    <div class="stat"><div class="stat-num">35</div><div class="stat-label">Episode ideas</div></div>
+  </div>
+</div>
+<div class="toolbar">
+  <span class="toolbar-label">Filter:</span>
+  <button class="filter-btn active" data-filter="all">All (7)</button>
+  <button class="filter-btn" data-filter="high">High priority</button>
+  <button class="filter-btn" data-filter="medium">Medium priority</button>
+</div>
+<div class="main" id="main-content"></div>
+<script>
+const IPS = [
+  {
+    num:"01", priority:"high", name:"The Salary Ladder",
+    tagline:"What skills get you into each pay bracket, straight from what we have seen in placements",
+    format:"Explainer, under 10 min, monthly",
+    audience:"Students worried about money and what they need to learn to earn more",
+    moat:"We have placed students across every bracket and we know what companies pay and why. We can use real numbers instead of guesses, and nobody else can do that.",
+    concept:"Each episode takes one salary bracket and shows the exact skills, the kind of company that pays it, and the realistic gap from where a student stands now. We back every claim with what we have actually seen in our placements.",
+    data:"Pull from your placement records: which skills our placed students had at each bracket, which companies hired at which range, and the average prep time it took.",
+    episodes:[
+      "How to crack 3 to 6 LPA as a non CS student",
+      "The 8 to 12 LPA jump and what actually changes",
+      "Why so many people get stuck at 6 LPA",
+      "The 25 LPA roles our students reached and how",
+      "Does a tier 3 college actually cap your salary"
+    ]
+  },
+  {
+    num:"02", priority:"high", name:"Role Decoded",
+    tagline:"One tech job per episode: what they do, what they earn, what they need",
+    format:"Role deep dive, under 10 min, bi-weekly",
+    audience:"Students who only know 'software engineer' and have no idea what else is out there",
+    moat:"We see which roles our students actually get hired into and what those roles really demand on day one. That is first hand data, not theory.",
+    concept:"Each episode breaks down one role start to finish. A real day, a real salary range, the real skills, and whether someone from a non CS background can get there. We use the roles our own students have landed.",
+    data:"Use our hiring data on which roles students moved into, what the JD asked for versus what mattered on the job, and the salary bands we have seen.",
+    episodes:[
+      "What a Forward Deployed Engineer actually does",
+      "The SRE role and why it pays more than people expect",
+      "Data Analyst vs Data Scientist, which one can you get hired for",
+      "What a DevRel engineer does and how to become one",
+      "Can a non CS student become a Product Manager"
+    ]
+  },
+  {
+    num:"03", priority:"high", name:"Non CS Pivot and Roadmap",
+    tagline:"The full path for civil, mechanical and ECE students into tech, with the roadmap to follow",
+    format:"Series plus a free roadmap, under 10 min, bi-weekly",
+    audience:"Civil, mechanical and ECE students who feel locked out of tech",
+    moat:"A big share of our placed students came from non CS backgrounds. We know the exact path that worked for them, so the roadmap is proven, not invented.",
+    concept:"Two things in one. A video series that speaks directly to non CS students, plus a named free roadmap they can follow. Every video names the background in the title so the right person finds it, and points to the roadmap.",
+    data:"Build the roadmap from the real prep paths of our non CS placed students. What they learned, in what order, and how long each stage took.",
+    episodes:[
+      "Can a civil engineer become a software developer in 2025",
+      "What non CS students get wrong when they start coding",
+      "The mechanical to backend roadmap that actually worked",
+      "Why your engineering degree helps more than you think",
+      "From zero to first job, the full path for non CS students"
+    ]
+  },
+  {
+    num:"04", priority:"high", name:"Day in the Life",
+    tagline:"Shadow a real working engineer and show what the job actually looks like",
+    format:"Documentary style, under 10 min, bi-weekly",
+    audience:"Students who dream about tech jobs but have no idea what the day really looks like",
+    moat:"Our alumni are working at real companies right now, so we can show the real thing instead of a tutorial version. That access is something a solo creator cannot get easily.",
+    concept:"Follow a real engineer, ideally one of our alumni, through an actual work day. Standups, code reviews, debugging, the boring bits and the wins. We keep it honest so it feels real.",
+    data:"Tap our alumni network for who is working where, at what level, and who is willing to be filmed for a day.",
+    episodes:[
+      "A day with an 18 LPA backend engineer at a Bangalore startup",
+      "A junior developer's first week at a product company",
+      "A data analyst's day, from a tier 3 college background",
+      "What a DevOps engineer really does all day",
+      "A day working remotely as a developer from a tier 2 city"
+    ]
+  },
+  {
+    num:"05", priority:"high", name:"Offer and Interview Reality",
+    tagline:"How real offers and interviews go, plus students who cracked them telling their own story",
+    format:"Explainer plus podcast/interview, under 10 min, monthly",
+    audience:"Final year students and freshers facing their first interviews and offers",
+    moat:"We have students who just cracked real interviews at real companies. We can put them on camera to tell exactly how it went, which no competitor can fake.",
+    concept:"Two formats under one series. Short explainers on offer evaluation and interview reality, plus podcast style chats where one of our students breaks down how they cracked a specific company. Real scripts, real numbers, real stories.",
+    data:"Use our placement records to find students with strong interview stories, and our company knowledge to explain what each interviewer was really testing.",
+    episodes:[
+      "How our student cracked the Amazon interview, full story",
+      "How to negotiate your first offer, with real scripts",
+      "CTC vs in hand salary, what every fresher gets wrong",
+      "What interviewers think when you go silent, and how to recover",
+      "Podcast: from rejected 5 times to placed, how he turned it around"
+    ]
+  },
+  {
+    num:"06", priority:"medium", name:"Tech Market Reality",
+    tagline:"Honest, data backed updates on who is actually hiring freshers in India",
+    format:"Data led update, under 10 min, quarterly",
+    audience:"Students and professionals worried about layoffs and hiring freezes",
+    moat:"We see live hiring demand through our own placement pipeline. We know which companies are picking up freshers right now, because we are placing them there.",
+    concept:"A regular honest read on the market. Not doom, not false hope. We say which roles and companies are hiring freshers, backed by what we are seeing in our own placements.",
+    data:"Use live placement pipeline data: which companies are hiring, at what volume, which skills are in demand this quarter.",
+    episodes:[
+      "The honest state of fresher hiring in India right now",
+      "Which companies are actually hiring freshers this quarter",
+      "Is the market recovering, what our placement data shows",
+      "AI is taking some jobs, here is what it is not taking",
+      "The roles growing fastest in our hiring data"
+    ]
+  },
+  {
+    num:"07", priority:"medium", name:"AI Tools for Real Developers",
+    tagline:"How working developers actually use AI tools day to day, not how to build an AI app",
+    format:"Screen share workflow, under 10 min, bi-weekly",
+    audience:"Junior and mid level developers who want to work faster with AI tools",
+    moat:"We can show how our own instructors and placed engineers use these tools in real work, which keeps it practical instead of hype.",
+    concept:"Not 'build an AI app' content. This shows the real workflow: how someone used Cursor or Copilot to ship a feature faster, including where the tools got it wrong.",
+    data:"Source real workflow examples from our instructors and alumni who use these tools on real projects.",
+    episodes:[
+      "How to use AI tools to write backend code as a junior dev",
+      "The AI workflow that cut my coding time in half",
+      "When you should not use AI for coding",
+      "Building with Cursor as a fresher, what works and what does not",
+      "Honest review of the AI coding tools I tried this month"
+    ]
+  }
+];
+let activeFilter = 'all';
+let openCards = new Set();
+function priorityClass(p){ return p==='high'?'badge-high':'badge-medium'; }
+function matchesFilter(ip){ if(activeFilter==='high')return ip.priority==='high'; if(activeFilter==='medium')return ip.priority==='medium'; return true; }
+function renderAll(){
+  const container=document.getElementById('main-content');
+  const visible=IPS.filter(matchesFilter);
+  if(visible.length===0){ container.innerHTML='<div class="empty-state">No series match this filter.</div>'; return; }
+  container.innerHTML='<div class="ip-grid">'+visible.map(renderCard).join('')+'</div>';
+  container.querySelectorAll('.ip-card').forEach(card=>{ card.addEventListener('click',()=>toggleCard(card.dataset.id)); });
+}
+function renderCard(ip){
+  const isOpen=openCards.has(ip.num);
+  return `<div class="ip-card${isOpen?' open':''}" data-id="${ip.num}">
+    <div class="card-header">
+      <div class="card-num">${ip.num}</div>
+      <div class="card-title-block">
+        <div class="card-title">${ip.name}</div>
+        <div class="card-tagline">${ip.tagline}</div>
+      </div>
+    </div>
+    <div class="card-badges">
+      <span class="badge ${priorityClass(ip.priority)}">${ip.priority} priority</span>
+      <span class="badge badge-data">Uses our data</span>
+    </div>
+    <div class="card-body${isOpen?' show':''}">
+      <div class="detail-grid">
+        <div class="detail-cell"><div class="detail-label">Format and length</div><div class="detail-text">${ip.format}</div></div>
+        <div class="detail-cell"><div class="detail-label">Who it is for</div><div class="detail-text">${ip.audience}</div></div>
+      </div>
+      <div class="detail-section"><div class="detail-label">Why we can own this</div><div class="detail-text">${ip.moat}</div></div>
+      <div class="detail-section"><div class="detail-label">The idea</div><div class="detail-text">${ip.concept}</div></div>
+      <div class="detail-section"><div class="detail-label">First 5 episode ideas</div>
+        <div>${ip.episodes.map((e,i)=>`<div class="ep-row"><div class="ep-num">E${i+1}</div><div class="ep-title">${e}</div></div>`).join('')}</div>
+      </div>
+      <div class="data-box"><div class="detail-label">How we use our placement data</div><div class="detail-text">${ip.data}</div></div>
+    </div>
+  </div>`;
+}
+function toggleCard(id){ if(openCards.has(id))openCards.delete(id); else openCards.add(id); renderAll(); }
+document.querySelectorAll('.filter-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ activeFilter=btn.dataset.filter; document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b===btn)); renderAll(); }); });
+renderAll();
+</script>
+</body>
+</html>
